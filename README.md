@@ -34,10 +34,10 @@ python -m pip install -r repo/requirements-render.txt
 
 ```bash
 python repo/scripts/prepare_sources.py VCTK_20
-python repo/scripts/render_foa.py VCTK_20-preprocessed
+python repo/scripts/render_ambisonics.py VCTK_20-preprocessed
 ```
 
-See [`docs/render_foa.md`](docs/render_foa.md) for the level standard, renderer
+See [`docs/render_ambisonics.md`](docs/render_ambisonics.md) for the level standard, renderer
 options and output format. The sources in use are VCTK and NIGENS.
 
 Earlier scripts, docs and datasets (RWCP, TinySOL, SoundSpaces 1.0) are kept in

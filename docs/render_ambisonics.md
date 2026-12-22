@@ -28,8 +28,8 @@ python repo/scripts/prepare_sources.py NIGENS
 ## 2. 渲染
 
 ```bash
-python repo/scripts/render_foa.py VCTK_20-preprocessed --check-only
-python repo/scripts/render_foa.py VCTK_20-preprocessed NIGENS-preprocessed
+python repo/scripts/render_ambisonics.py VCTK_20-preprocessed --check-only
+python repo/scripts/render_ambisonics.py VCTK_20-preprocessed NIGENS-preprocessed
 ```
 
 - `--check-only`：只检查哪些声源会被剔除，不保存音频。

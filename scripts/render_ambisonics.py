@@ -20,10 +20,10 @@ Output: <output>/<dataset>-HOA3/<source>/<source>-<room>-d1.0m_HOA3.wav
         (_FOA.wav in first order) ACN (W,Y,Z,X,...), SN3D, 44.1 kHz, 16-bit
         plus manifest.json, renders.csv (peak of every file) and rejected.csv
 
-  python render_foa.py VCTK_20-preprocessed --check-only
-  python render_foa.py VCTK_20-preprocessed NIGENS-preprocessed
-  python render_foa.py VCTK_20-preprocessed --match '*mic2*' --limit 20
-  python render_foa.py VCTK_20-preprocessed --rooms ur6pFq6Qu1A_sealed_r11_r11 --distances 1 3 6
+  python render_ambisonics.py VCTK_20-preprocessed --check-only
+  python render_ambisonics.py VCTK_20-preprocessed NIGENS-preprocessed
+  python render_ambisonics.py VCTK_20-preprocessed --match '*mic2*' --limit 20
+  python render_ambisonics.py VCTK_20-preprocessed --rooms ur6pFq6Qu1A_sealed_r11_r11 --distances 1 3 6
 """
 import argparse
 import csv

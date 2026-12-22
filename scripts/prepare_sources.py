@@ -11,7 +11,7 @@ Every file goes through the same fixed steps:
 
 These levels are the project standard. Do not change them per dataset: rendered
 sets are only comparable when all sources share them. Clipping is handled by
-render_foa.py, which rejects any source that gets too loud after convolution.
+render_ambisonics.py, which rejects any source that gets too loud after convolution.
 
   python prepare_sources.py VCTK_20     # -> datasets/VCTK_20-preprocessed
   python prepare_sources.py NIGENS      # -> datasets/NIGENS-preprocessed
@@ -154,7 +154,7 @@ def main():
             writer = csv.DictWriter(f, fields)
             writer.writeheader()
             writer.writerows(data)
-    # Written last: render_foa.py takes this file as proof that the folder is complete.
+    # Written last: render_ambisonics.py takes this file as proof that the folder is complete.
     (output / SETTINGS_FILE).write_text(json.dumps(SETTINGS, indent=2) + '\n')
     print(f'{len(rows)} prepared ({sum(r["cut_to_max"] for r in rows)} cut to {MAX_SECONDS:g} s), '
           f'{len(skipped)} skipped, '

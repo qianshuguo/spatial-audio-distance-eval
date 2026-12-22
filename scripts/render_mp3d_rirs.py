@@ -11,7 +11,7 @@ one receiver and sources at 1-6 m. It renders one RIR per source and writes
 The default is third order: 16 channels, of which the first 4 are first order
 (W,Y,Z,X). Every order has its own folder (mp3d-sealed_room-rirs-order3). Run check_hoa.py before relying on a higher order.
 
-The agent is not rotated: front is Habitat -z, left -x, up +y. render_foa.py
+The agent is not rotated: front is Habitat -z, left -x, up +y. render_ambisonics.py
 expects this format (ACN, N3D, vertical on channel index 2).
 Run check_soundspaces_install.py on one room first: it confirms the coordinate
 mapping and the ambisonic axis convention this script relies on.

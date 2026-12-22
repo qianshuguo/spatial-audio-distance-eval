@@ -177,7 +177,7 @@ sbatch --account=<项目账号> --array=0-1 repo/hpc/render_rirs.sbatch \
 
 ### 高阶（HOA）
 
-默认渲染三阶（16 声道，前 4 个就是一阶）；用 `RENDER_ARGS="--order 2"` 等改阶数。直达声和反射声都设为同一阶数。输出在 `datasets/mp3d-sealed_room-rirs-order3`。`render_foa.py` 默认使用这套三阶 RIR。
+默认渲染三阶（16 声道，前 4 个就是一阶）；用 `RENDER_ARGS="--order 2"` 等改阶数。直达声和反射声都设为同一阶数。输出在 `datasets/mp3d-sealed_room-rirs-order3`。`render_ambisonics.py` 默认使用这套三阶 RIR。
 
 渲染全部房间之前先跑 `sbatch --account=<项目账号> repo/hpc/check_hoa.sbatch`：它用 `check_hoa.py` 检查声道顺序、归一化和反射声的阶数，再试渲 1 个 RIR 到 `outputs/hoa_check`。
 
@@ -188,7 +188,7 @@ sbatch --account=<项目账号> --array=0-1 repo/hpc/render_rirs.sbatch \
 
 输出在 `datasets/mp3d-sealed_room-rirs-order3/<scene>_r<region>/`：
 
-- `d1.0m.wav` … `d6.0m.wav`：各距离的 RIR。声道为 ACN 顺序（前 4 个是 W、Y、Z、X），N3D 归一化，与 `render_foa.py` 的输入约定一致。agent 不旋转，前为 Habitat −z，左为 −x，上为 +y。音频库原始输出的 1–3 声道依次是世界坐标 +y、+z、+x，脚本已转换。
+- `d1.0m.wav` … `d6.0m.wav`：各距离的 RIR。声道为 ACN 顺序（前 4 个是 W、Y、Z、X），N3D 归一化，与 `render_ambisonics.py` 的输入约定一致。agent 不旋转，前为 Habitat −z，左为 −x，上为 +y。音频库原始输出的 1–3 声道依次是世界坐标 +y、+z、+x，脚本已转换。
 - `positions.json`：坐标、房间信息和渲染参数。
 - `rt60.csv`：W 通道的 T20、T30、EDT、C50 和 DRR，分宽带和 125 Hz–4 kHz 倍频程。SoundSpaces 本身不输出 RT60，这里用 Schroeder 反向积分计算（`rir_metrics.py`，不依赖 habitat-sim，本机也能跑）。
 

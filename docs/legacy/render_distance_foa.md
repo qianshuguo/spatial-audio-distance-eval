@@ -1,6 +1,6 @@
 # 固定麦克风、多距离 FOA 渲染
 
-> 已归档。现行流程见 [`../render_foa.md`](../render_foa.md)。脚本现在位于 `repo/scripts/legacy/`，数据位于 `datasets/legacy/`；下文路径是归档前的。
+> 已归档。现行流程见 [`../render_ambisonics.md`](../render_ambisonics.md)。脚本现在位于 `repo/scripts/legacy/`，数据位于 `datasets/legacy/`；下文路径是归档前的。
 
 ## 直接运行
 
