@@ -48,12 +48,12 @@ Which distances should be rendered? Enter e.g. 1 3 or 1,2,3; press Enter for all
 
 批量运行可用 `--distances 1 3` 指定距离，或 `--all-distances` 选择全部以跳过询问；这两个参数不能同时使用。指定距离会应用到每个选中的场景。`--plan-only` 同样支持上述交互和参数，仅保存选点结果。
 
-依赖：numpy、scipy、networkx、soundfile，版本固定在 `repo/requirements.txt`。重建环境时使用 Python 3.13：
+依赖：numpy、scipy、networkx、soundfile，版本固定在 `repo/requirements-render.txt`。重建环境时使用 Python 3.13：
 
 ```bash
 python3.13 -m venv --prompt spatial-audio-distance repo/.venv
 source repo/.venv/bin/activate
-python -m pip install -r repo/requirements.txt
+python -m pip install -r repo/requirements-render.txt
 ```
 
 使用 `deactivate` 退出环境。

@@ -12,7 +12,7 @@ docs/                         method and command documentation
 hpc/                          Slurm and environment scripts for NYU Torch
 scripts/                      project command-line scripts
 third_party/spatialscaper/    vendored SpatialScaper source, used by scripts/legacy only
-requirements.txt              pinned dependencies for the distance renderer
+requirements-render.txt       pinned dependencies for preprocessing and rendering
 requirements-mp3d.txt         pinned dependencies for Matterport3D room screening
 ```
 
@@ -27,7 +27,7 @@ From the parent workspace:
 ```bash
 python3.13 -m venv --prompt spatial-audio-distance repo/.venv
 source repo/.venv/bin/activate
-python -m pip install -r repo/requirements.txt
+python -m pip install -r repo/requirements-render.txt
 ```
 
 ## Commands
