@@ -6,6 +6,7 @@ Desktop.ini
 
 # Python / Conda 本地环境（依赖清单和锁文件保留）
 .conda-env/
+.envs/
 .venv/
 venv/
 __pycache__/

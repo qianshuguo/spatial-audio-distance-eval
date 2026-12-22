@@ -9,9 +9,11 @@ also ignored by Git.
 
 ```text
 docs/                         method and command documentation
+hpc/                          Slurm and environment scripts for NYU Torch
 scripts/                      project command-line scripts
-third_party/spatialscaper/    vendored SpatialScaper source used by rendering
+third_party/spatialscaper/    vendored SpatialScaper source, used by scripts/legacy only
 requirements.txt              pinned dependencies for the distance renderer
+requirements-mp3d.txt         pinned dependencies for Matterport3D room screening
 ```
 
 The expected parent workspace contains sibling `datasets/`, `outputs/`,
@@ -31,12 +33,27 @@ python -m pip install -r repo/requirements.txt
 ## Commands
 
 ```bash
-python repo/scripts/preprocess_sources.py
-python repo/scripts/render_distance_foa.py
+python repo/scripts/prepare_sources.py VCTK-p225-preprocessed
+python repo/scripts/render_foa.py VCTK-p225-dry
 ```
 
-See [`docs/render_distance_foa.md`](docs/render_distance_foa.md) for renderer
-options, output conventions, and method limitations.
+See [`docs/render_foa.md`](docs/render_foa.md) for the level standard, renderer
+options and output format. The sources in use are VCTK and NIGENS.
+
+Earlier scripts, docs and datasets (RWCP, TinySOL, SoundSpaces 1.0) are kept in
+`scripts/legacy/`, `docs/legacy/` and `datasets/legacy/`.
+
+Matterport3D room selection for SoundSpaces 2.0 (download, automatic
+screening, preview images, HPC jobs):
+
+```bash
+python repo/scripts/fetch_mp3d_habitat.py --accept-tos
+python repo/scripts/screen_mp3d_rooms.py
+python repo/scripts/preview_mp3d_rooms.py --top 30
+```
+
+See [`docs/mp3d_room_screening.md`](docs/mp3d_room_screening.md). The local
+`.venv` needs `pip install -r repo/requirements-mp3d.txt` for these scripts.
 
 ## Data policy
 

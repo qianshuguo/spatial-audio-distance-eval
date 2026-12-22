@@ -17,7 +17,7 @@ import numpy as np
 import scipy.signal  # SpatialScaper's single-IR branch accesses scipy.signal.
 from scipy.io import wavfile
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 WORKSPACE_ROOT = REPO_ROOT.parent
 
 
@@ -189,7 +189,7 @@ def main():
     parser.add_argument('--sources', type=Path,
                         help='WAV source folder; omit to choose a project from datasets/ interactively')
     parser.add_argument('--dataset', type=Path,
-                        default=WORKSPACE_ROOT / 'datasets/soundspaces_1_0')
+                        default=WORKSPACE_ROOT / 'datasets/legacy/soundspaces_1_0')
     parser.add_argument('--output', type=Path,
                         help='Custom output directory; default: outputs/YYMMDD-run-N')
     parser.add_argument('--scene', action='append', help='Repeat to choose scenes; default: all')
@@ -205,7 +205,7 @@ def main():
     if args.distances is not None and args.all_distances:
         parser.error('--distances and --all-distances cannot be used together')
     if args.sources is None:
-        source_root = WORKSPACE_ROOT / 'datasets'
+        source_root = WORKSPACE_ROOT / 'datasets/legacy'
         projects = discover_source_projects(source_root)
         if not projects:
             parser.error(f'No dataset projects containing WAV files found in {source_root}')
@@ -261,7 +261,7 @@ def main():
               'input_convention': f'ACN/{args.rir_normalization.upper()}',
               'convention_evidence': 'Inferred from local axial direct-path channel ratios, not file metadata',
               'orientation': 'Native RIR frame retained; no channel-axis rotation',
-              'gain_policy': 'One common attenuation for all sources and distances within each scene',
+              'gain_policy': 'No output gain; raw convolution level retained, float32 samples may exceed +/-1',
               'delay_policy': 'Original RIR timing retained; no synthetic distance/c delay added',
               'line_scope': 'Longest graph-supported horizontal sampled chain, 2 cm height/line tolerance; no mesh ray casting',
               'scenes': [], 'skipped': []}
@@ -357,14 +357,12 @@ def main():
                 wavfile.write(output, sr, rendered.astype(np.float32))
                 entry['files'].append({'path': str(output), 'source': str(source_path),
                                        'source_id': position['source_id'], 'sample_rate': sr,
-                                       'frames': len(rendered), 'raw_peak': file_peak})
+                                       'frames': len(rendered), 'peak': file_peak})
             print(f'Rendered {entry["scene"]}: {source_path.name}', flush=True)
-        gain = min(1.0, 0.95 / peak) if peak else 1.0
-        entry['common_gain'] = gain
-        for item in entry['files']:
-            sr, audio = read_audio(item['path'])
-            wavfile.write(item['path'], sr, (audio * gain).astype(np.float32))
-            item['output_peak'] = item['raw_peak'] * gain
+        entry['max_peak'] = peak
+        if peak > 1.0:
+            print(f'Note: {entry["scene"]} peaks at {peak:.3f}. Float32 files are intact, '
+                  'but playback or integer PCM conversion would clip.', flush=True)
         manifest.write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
     print(f'Done: {manifest}', flush=True)
 

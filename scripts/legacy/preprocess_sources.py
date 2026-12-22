@@ -10,9 +10,9 @@ import soundfile as sf
 from scipy.signal import resample_poly
 
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 WORKSPACE_ROOT = REPO_ROOT.parent
-DATASET_ROOT = WORKSPACE_ROOT / "datasets"
+DATASET_ROOT = WORKSPACE_ROOT / "datasets/legacy"
 OUTPUT_SUFFIX = "-preprocessed"
 TARGET_SAMPLE_RATE = 44100
 TARGET_RMS_DBFS = -20.0
