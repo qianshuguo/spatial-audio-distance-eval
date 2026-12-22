@@ -9,7 +9,7 @@
 # Submit with one array index per room, in the order given:
 #   sbatch --account=<project> --array=0-1 hpc/render_rirs.sbatch \
 #     ur6pFq6Qu1A_sealed_r11:11 1LXtFkjw3qL_sealed_r20:20
-# Extra options go after the rooms via RENDER_ARGS, e.g. RENDER_ARGS="--order 2".
+# Extra options go after the rooms via RENDER_ARGS, e.g. RENDER_ARGS="--rays 50000".
 # The GPU is for habitat-sim's headless EGL context; the acoustics run on CPU.
 source "${WS:-/scratch/$USER/distance_eval}/repo/hpc/common.sh"
 activate_conda

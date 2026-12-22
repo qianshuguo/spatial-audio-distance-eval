@@ -44,7 +44,7 @@
   datasets/    mp3d-habitat/mp3d/<scene>/...   场景模型（含封好的 *_sealed_r*）
                mp3d-room_selection/            选房记录
                mp3d-sealed_rooms/              封闭房间的检查结果和声源位置
-               mp3d-sealed_room-rirs/          RIR 和 RT60
+               mp3d-sealed_room-rirs-order3/   三阶 RIR 和 RT60
   outputs/
 ```
 
@@ -173,23 +173,29 @@ sbatch --account=<项目账号> --array=0-1 repo/hpc/render_rirs.sbatch \
   ur6pFq6Qu1A_sealed_r11:11 1LXtFkjw3qL_sealed_r20:20
 ```
 
-每个房间一个数组任务（`--array` 的范围 = 房间数 − 1）。场景名要带 `_sealed_r<房间号>`，用原场景名会渲染没有封闭的房间。脚本按顺序在 `datasets/mp3d-sealed_rooms`、`outputs/mp3d_room_screening` 和 `datasets/mp3d-room_selection` 中查找该房间的筛选结果，沿用其中的接收点和 11 个声源点。输出 FOA，48 kHz，默认 20000 条间接声射线；用 `RENDER_ARGS="--rays 50000"` 修改。
+每个房间一个数组任务（`--array` 的范围 = 房间数 − 1）。场景名要带 `_sealed_r<房间号>`，用原场景名会渲染没有封闭的房间。脚本按顺序在 `datasets/mp3d-sealed_rooms`、`outputs/mp3d_room_screening` 和 `datasets/mp3d-room_selection` 中查找该房间的筛选结果，沿用其中的接收点和 11 个声源点。输出三阶 Ambisonics，48 kHz，默认 20000 条间接声射线；用 `RENDER_ARGS="--rays 50000"` 修改。
+
+### 高阶（HOA）
+
+默认渲染三阶（16 声道，前 4 个就是一阶）；用 `RENDER_ARGS="--order 2"` 等改阶数。直达声和反射声都设为同一阶数。输出在 `datasets/mp3d-sealed_room-rirs-order3`。`render_foa.py` 默认使用这套三阶 RIR。
+
+渲染全部房间之前先跑 `sbatch --account=<项目账号> repo/hpc/check_hoa.sbatch`：它用 `check_hoa.py` 检查声道顺序、归一化和反射声的阶数，再试渲 1 个 RIR 到 `outputs/hoa_check`。
 
 两项设置与音频库默认值不同（依据见 `diagnose_rays.py` 的输出）：
 
 - **关闭声音穿墙**（`transmission`）：默认开启时，射线会穿过封闭罩跑掉，命中率只有 88%，关闭后为 99.7%。
 - **反射次数上限从 200 提高到 1000**：200 次会截断较长的混响，使 RT60 偏短。
 
-输出在 `datasets/mp3d-sealed_room-rirs/<scene>_r<region>/`：
+输出在 `datasets/mp3d-sealed_room-rirs-order3/<scene>_r<region>/`：
 
-- `d1.0m.wav` … `d6.0m.wav`：各距离的 RIR。声道为 ACN W、Y、Z、X，N3D 归一化，与 `render_foa.py` 的输入约定一致。agent 不旋转，前为 Habitat −z，左为 −x，上为 +y。音频库原始输出的 1–3 声道依次是世界坐标 +y、+z、+x，脚本已转换。
+- `d1.0m.wav` … `d6.0m.wav`：各距离的 RIR。声道为 ACN 顺序（前 4 个是 W、Y、Z、X），N3D 归一化，与 `render_foa.py` 的输入约定一致。agent 不旋转，前为 Habitat −z，左为 −x，上为 +y。音频库原始输出的 1–3 声道依次是世界坐标 +y、+z、+x，脚本已转换。
 - `positions.json`：坐标、房间信息和渲染参数。
 - `rt60.csv`：W 通道的 T20、T30、EDT、C50 和 DRR，分宽带和 125 Hz–4 kHz 倍频程。SoundSpaces 本身不输出 RT60，这里用 Schroeder 反向积分计算（`rir_metrics.py`，不依赖 habitat-sim，本机也能跑）。
 
 拷回本机后可以汇总所有房间：
 
 ```bash
-python repo/scripts/rir_metrics.py datasets/mp3d-sealed_room-rirs
+python repo/scripts/rir_metrics.py datasets/mp3d-sealed_room-rirs-order3
 ```
 
 ## 坐标约定

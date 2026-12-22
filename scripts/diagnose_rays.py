@@ -74,8 +74,8 @@ def default_config(lib):
     return cfg
 
 
-def box_ir(lib, args, material, receiver, source, **settings):
-    """Ambisonic IR (4, samples) and ray efficiency in the closed box."""
+def box_ir(lib, args, material, receiver, source, channels=4, **settings):
+    """Ambisonic IR (channels, samples) and ray efficiency in the closed box."""
     cfg = default_config(lib)
     cfg.sampleRate, cfg.threadCount, cfg.indirectRayCount = SAMPLE_RATE, args.threads, args.rays
     for k, v in settings.items():
@@ -88,14 +88,14 @@ def box_ir(lib, args, material, receiver, source, **settings):
         ok(lib.RLRA_AddObject(ctx))
         faces = (C.c_char_p * 6)(*[material.encode()] * 6)
         ok(lib.RLRA_SetObjectBox(ctx, i0, vec(0, 0, 0), vec(*BOX), faces))
-        ok(lib.RLRA_AddListener(ctx, C.byref(Layout(channelCount=4, type=7))))
+        ok(lib.RLRA_AddListener(ctx, C.byref(Layout(channelCount=channels, type=7))))
         ok(lib.RLRA_AddSource(ctx))
         ok(lib.RLRA_SetListenerPosition(ctx, i0, vec(*receiver)))
         ok(lib.RLRA_SetSourcePosition(ctx, i0, vec(*source)))
         ok(lib.RLRA_Simulate(ctx))
         n = lib.RLRA_GetIRSampleCount(ctx, i0, i0)
         ir = np.stack([np.ctypeslib.as_array(lib.RLRA_GetIRChannel(ctx, i0, i0, C.c_size_t(c)), (n,)).copy()
-                       for c in range(4)])
+                       for c in range(channels)])
         return ir, float(lib.RLRA_GetIndirectRayEfficiency(ctx))
     finally:
         lib.RLRA_DestroyContext(ctx)

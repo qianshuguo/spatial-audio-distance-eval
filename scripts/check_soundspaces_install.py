@@ -30,6 +30,8 @@ import habitat_sim
 import numpy as np
 from scipy.io import wavfile
 
+from ambisonics import HABITAT_TO_RIR, order_of, rotation, sh_n3d
+
 WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 SPEED_OF_SOUND = 343.0
 # Searched in order; the final sealed rooms come first.
@@ -168,6 +170,8 @@ def make_sim(root, scene, args, transmission=TRANSMISSION, ray_depth=RAY_DEPTH):
     spec.position = [0.0, args.ear_height, 0.0]
     spec.acousticsConfig.sampleRate = args.sample_rate
     spec.acousticsConfig.indirect = True
+    # The library sets the order of direct sound and reflections separately.
+    spec.acousticsConfig.directSHOrder = args.order
     spec.acousticsConfig.indirectSHOrder = args.order
     spec.acousticsConfig.indirectRayCount = args.rays
     spec.acousticsConfig.threadCount = args.threads
@@ -188,6 +192,23 @@ def to_foa(ir):
     diagnose_rays.py), so they are reordered and two signs change.
     """
     return np.stack([ir[0], -ir[3], ir[1], -ir[2]])
+
+
+def to_ambisonics(ir):
+    """IR of any order as ACN (front -z, left -x, up +y), still N3D. Same as to_foa for order 1.
+
+    Assumes the library's channels are standard ACN harmonics on the world axes;
+    check_hoa.py verifies this for the higher orders.
+    """
+    return (rotation(order_of(len(ir)), HABITAT_TO_RIR) @ ir).astype(ir.dtype)
+
+
+def pattern_match(ir, offset, start):
+    """Similarity (1 = identical) of the direct sound in all channels to a source at the Habitat-frame offset."""
+    win = slice(max(0, start - 8), start + 24)
+    measured = ir[:, win].astype(float) @ ir[0, win].astype(float)
+    expected = sh_n3d(order_of(len(ir)), HABITAT_TO_RIR @ np.asarray(offset, dtype=float))[:, 0]
+    return float(measured @ expected / (np.linalg.norm(measured) * np.linalg.norm(expected) + 1e-12))
 
 
 def direction_cosine(foa, offset, start):

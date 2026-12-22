@@ -33,8 +33,8 @@ python -m pip install -r repo/requirements.txt
 ## Commands
 
 ```bash
-python repo/scripts/prepare_sources.py VCTK-p225-preprocessed
-python repo/scripts/render_foa.py VCTK-p225-dry
+python repo/scripts/prepare_sources.py VCTK_20
+python repo/scripts/render_foa.py VCTK_20-preprocessed
 ```
 
 See [`docs/render_foa.md`](docs/render_foa.md) for the level standard, renderer

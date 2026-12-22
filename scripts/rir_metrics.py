@@ -12,8 +12,8 @@ reflection follows it by only about 2 ms, so the usual 2.5 ms window would count
 early reflections as direct sound and make DRR rise with distance.
 
 No habitat-sim needed, so it also runs on a laptop:
-  python rir_metrics.py ../../datasets/mp3d-sealed_room-rirs            # every room folder
-  python rir_metrics.py ../../datasets/mp3d-sealed_room-rirs/<scene>_r<region>
+  python rir_metrics.py ../../datasets/mp3d-sealed_room-rirs-order3     # every room folder
+  python rir_metrics.py ../../datasets/mp3d-sealed_room-rirs-order3/<scene>_r<region>
 """
 import argparse
 import csv
